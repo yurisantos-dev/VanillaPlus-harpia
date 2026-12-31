@@ -10,6 +10,34 @@ Format: adapted SemVer `vMAJOR.MINOR.PATCH`.
 
 ---
 
+## v1.1.2 — 2026-12-31
+
+**Device:** Moto G4 Play (`harpia`)
+**Base:** Linux `3.10.108` (MSM8916 / LineageOS 17.1)
+**Toolchain:** GCC 4.9.x 20150123 (ARM-EABI, LineageOS 17.1 prebuilts)
+**Kernel version:** `3.10.108-Vanilla+-v1.1.2`
+
+### Fixed
+
+- Bootloop caused by `interactive` being the compiled-in default CPU governor:
+  `cpufreq_governor_interactive` was called during `cpufreq_register_driver()`
+  before `cpufreq_interactive_init()` had initialized `gov_lock`, causing a
+  NULL pointer dereference in `mutex_lock` at early boot. Reverted the default
+  governor to `performance`; `interactive` remains built in and works when
+  selected after boot (Havoc-OS sets it at runtime).
+
+### Notes
+
+- Supersedes v1.1.1 (which did not boot due to the default-governor crash);
+  includes AutoSMP CPU hotplug, the `hwrng` rate-limit fix, CPU/GPU overclock,
+  Adreno Idler and GPU 100/533 MHz power levels.
+- AutoSMP is governor-independent. Select `interactive` (recommended) in your
+  kernel manager or ROM for the best pairing; the default `performance`
+  governor keeps frequencies high and will not trigger core downclocking.
+- Hardware validation pending.
+
+---
+
 ## v1.1.1 — 2026-12-31
 
 **Device:** Moto G4 Play (`harpia`)

@@ -3,15 +3,15 @@
 Vanilla+ is a custom kernel for the **Moto G4 Play (`harpia`)** based on the
 LineageOS MSM8916 Linux 3.10.108 kernel.
 
-## Features (v1.1.1)
+## Features (v1.1.2)
 
 - CPU overclocked up to **1593 MHz**
 - Adreno GPU overclocked up to **533 MHz**
 - **100 MHz** GPU power-saving level
 - **Adreno Idler** available (GPU idles at 100 MHz)
 - **AutoSMP** CPU hotplug (CPU cores scale between 1 and 4 based on load)
-- **`interactive` CPU governor** as kernel default
-- Clean Vanilla+ versioning: `3.10.108-Vanilla+-v1.1.1`
+- **`interactive`** CPU governor available (recommended for AutoSMP; select it in your kernel manager or ROM)
+- Clean Vanilla+ versioning: `3.10.108-Vanilla+-v1.1.2`
 
 ## Compatibility
 
