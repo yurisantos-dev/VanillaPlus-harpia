@@ -334,6 +334,14 @@ static int hwrng_fillfn(void *unused)
 		}
 		add_hwgenerator_randomness((void *)rng_fillbuf, rc,
 					   rc * current_quality * 8 >> 10);
+		/*
+		 * Some RNGs (e.g. the MSM pseudo-RNG) produce data as fast as it
+		 * is consumed, which keeps this kthread spinning on one CPU and
+		 * pushes the cpufreq governor to its maximum frequency. Rate-limit
+		 * the background entropy feed so the cluster can idle and CPU
+		 * hotplug can park cores.
+		 */
+		msleep_interruptible(20);
 	}
 	hwrng_fill = 0;
 	return 0;
