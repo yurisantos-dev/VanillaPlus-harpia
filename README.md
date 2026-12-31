@@ -21,6 +21,7 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 
 Built with the LineageOS 17.1 ARM GCC 4.9 toolchain using
 `arch/arm/configs/harpia_defconfig`.
+See [BUILD_GUIDE.md](BUILD_GUIDE.md)
 
 ## Changelog
 
