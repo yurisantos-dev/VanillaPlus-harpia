@@ -16,7 +16,7 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 ## Compatibility
 
 - Device: Moto G4 Play XT1603 (`harpia`, MSM8916)
-- Tested on **Havoc-OS 3.11** and **LineageOS 17.1 (2022-02-11) (Android 10)
+- Tested on **Havoc-OS 3.11** and **LineageOS 17.1 (2022-02-11)** (Android 10)
 - Compatible with LineageOS 17.1
 
 ## Build
@@ -34,6 +34,8 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 - LineageOS and Motorola MSM8916 kernel sources
 - Adreno Idler by arter97
+- AutoSMP by Rauf Gungor (mrg666), based on msm_mpdecision by Dennis Rassmann
+  (showp1984), with neobuddy89 updates
 
 ## License
 

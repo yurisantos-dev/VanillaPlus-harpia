@@ -73,7 +73,9 @@ wsl -d Ubuntu2204 -- bash /mnt/d/kernel/scripts/run-build.sh
    - `base 0x80000000`, `kernel_offset 0x8000`, `ramdisk_offset 0x01000000`, `tags_offset 0x100`, `pagesize 2048`, `os_version 10.0.0`, `os_patch_level 2022-01`.
 7. Verifies that the sections inside `boot.img` match `zImage`, ramdisk, and `dt.img`.
 8. Packages the **TWRP flashable zip** containing `boot.img`, SHA-256 checksums, and `META-INF/.../update-binary` (which zeroes the 16 MiB `boot` partition, writes via `dd`, and verifies the final partition SHA-256).
-9. Copies the artifacts (`*.zip`, `boot-harpia-*.img`, `zImage-*`, `dt-*.img`, `build-*.txt`) to `out/`.
+9. Copies the artifacts (`VanillaPlus-harpia-vX.Y.Z-AAAAMMDD.zip`, `boot-harpia-*.img`, `zImage-*`, `dt-*.img`, `build-*.txt`) to `out/`.
+
+> The TWRP zip name follows the Vanilla+ version in `CONFIG_LOCALVERSION` (`VanillaPlus-harpia-vX.Y.Z-AAAAMMDD.zip`); `boot-*`, `zImage-*`, `dt-*` and `build-*` keep the timestamped names.
 
 **Average build time:** ~2m 30s clean; ~30s incremental.
 
@@ -134,8 +136,8 @@ rm -rf ~/harpia/out/harpia
 
 ### Via TWRP (recommended)
 ```powershell
-adb push out\Harpia-Kernel-<stamp>.zip /sdcard/
-adb shell twrp install /sdcard/Harpia-Kernel-<stamp>.zip
+adb push out\VanillaPlus-harpia-v<version>-<date>.zip /sdcard/
+adb shell twrp install /sdcard/VanillaPlus-harpia-v<version>-<date>.zip
 adb reboot
 ```
 
@@ -159,7 +161,8 @@ fastboot reboot
 
 - **`HOSTCFLAGS="-fcommon"`:** required on modern distros (GCC 10+) to build the legacy `dtc` in kernel 3.10.
 - **`CONFIG_MODULES` is disabled:** this kernel does not use `.ko` loadable modules; everything is built-in (`=y`).
-- **`-dirty` suffix in `uname -r`:** caused by `CONFIG_LOCALVERSION_AUTO=y` when uncommitted changes exist in the git working tree.
+- **Extra `+` in `uname -r`:** with `CONFIG_LOCALVERSION_AUTO` disabled, `scripts/setlocalversion` appends `+` when the tree is not at an annotated tag; `build-harpia.sh` exports an empty `LOCALVERSION` to keep the release string exact.
+- **AutoSMP hotplug:** enabled by default. Tunables are in `/sys/kernel/autosmp/conf/` (`delay`, `min_cpus`, `max_cpus`, `cpufreq_up`, `cpufreq_down`, `cycle_up`, `cycle_down`, `cpus_boosted`, `min_boost_freq`, `boost_lock_duration`); toggle it with `/sys/module/autosmp/parameters/enabled`. `msm_performance` hotplug is disabled (`CONFIG_MSM_PERFORMANCE_HOTPLUG_ON=n`) so AutoSMP owns CPU hotplug.
 - **Outdated Magisk after an app update:** patch a boot image with the updated Magisk app, replace `reference/boot-magisk.img`, and repack with `SKIP_COMPILE=1`.
 - **Havoc-OS 3.11 frequency cap:** `/vendor/etc/init/hw/init.target.rc` may cap `scaling_max_freq` at `1363200` on boot; to use higher frequencies, override `scaling_max_freq` after init (via root/Magisk) and review `thermal-engine.conf`.
 - **Do not flash on stock Android 6.0.1:** this guide and its `mkbootimg`/ramdisk parameters are for **Android 10** (`harpia`).
