@@ -275,4 +275,12 @@ endif # NETWORK_FILESYSTEMS
 source "fs/nls/Kconfig"
 source "fs/dlm/Kconfig"
 
+config DYNAMIC_FSYNC
+	bool "dynamic fsync"
+	depends on FB
+	default y
+	help
+	  Defers fsync/fdatasync while the display is active and flushes
+	  all dirty data when the display blanks, on reboot, or on panic.
+
 endmenu

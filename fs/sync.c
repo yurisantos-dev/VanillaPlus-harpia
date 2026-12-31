@@ -15,6 +15,7 @@
 #include <linux/pagemap.h>
 #include <linux/quotaops.h>
 #include <linux/backing-dev.h>
+#include <linux/dyn_sync_cntrl.h>
 #include "internal.h"
 
 #define VALID_FLAGS (SYNC_FILE_RANGE_WAIT_BEFORE|SYNC_FILE_RANGE_WRITE| \
@@ -99,7 +100,7 @@ static void fdatawait_one_bdev(struct block_device *bdev, void *arg)
  * just write metadata (such as inodes or bitmaps) to block device page cache
  * and do not sync it on their own in ->sync_fs().
  */
-SYSCALL_DEFINE0(sync)
+static void do_sync_all(void)
 {
 	int nowait = 0, wait = 1;
 
@@ -109,6 +110,19 @@ SYSCALL_DEFINE0(sync)
 	iterate_supers(sync_fs_one_sb, &wait);
 	iterate_bdevs(fdatawrite_one_bdev, NULL);
 	iterate_bdevs(fdatawait_one_bdev, NULL);
+}
+
+#ifdef CONFIG_DYNAMIC_FSYNC
+void dyn_fsync_flush_all(void)
+{
+	do_sync_all();
+}
+EXPORT_SYMBOL_GPL(dyn_fsync_flush_all);
+#endif
+
+SYSCALL_DEFINE0(sync)
+{
+	do_sync_all();
 	if (unlikely(laptop_mode))
 		laptop_sync_completion();
 	return 0;
@@ -182,6 +196,8 @@ int vfs_fsync_range(struct file *file, loff_t start, loff_t end, int datasync)
 {
 	if (!file->f_op || !file->f_op->fsync)
 		return -EINVAL;
+	if (dyn_fsync_should_defer())
+		return 0;
 	return file->f_op->fsync(file, start, end, datasync);
 }
 EXPORT_SYMBOL(vfs_fsync_range);
@@ -345,6 +361,11 @@ SYSCALL_DEFINE4(sync_file_range, int, fd, loff_t, offset, loff_t, nbytes,
 	mapping = f.file->f_mapping;
 	if (!mapping) {
 		ret = -EINVAL;
+		goto out_put;
+	}
+
+	if (dyn_fsync_should_defer()) {
+		ret = 0;
 		goto out_put;
 	}
 
