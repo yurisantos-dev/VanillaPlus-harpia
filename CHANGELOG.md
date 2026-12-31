@@ -34,7 +34,11 @@ Format: adapted SemVer `vMAJOR.MINOR.PATCH`.
 - AutoSMP is governor-independent. Select `interactive` (recommended) in your
   kernel manager or ROM for the best pairing; the default `performance`
   governor keeps frequencies high and will not trigger core downclocking.
-- Hardware validation pending.
+- Validated on hardware (Havoc-OS 3.11, Moto G4 Play XT1603): boots to Android,
+  Magisk 30.7 root works, AutoSMP parks CPU1-3 under low load (down to CPU0
+  only) and brings them back on load, SmartPack Kernel Manager exposes the
+  AutoSMP controls, and the `hwrng` thread dropped from ~100% to ~3-6% of a
+  CPU.
 
 ---
 
