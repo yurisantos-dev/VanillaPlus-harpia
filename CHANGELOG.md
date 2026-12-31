@@ -10,6 +10,30 @@ Format: adapted SemVer `vMAJOR.MINOR.PATCH`.
 
 ---
 
+## v1.1.1 — 2026-12-31
+
+**Device:** Moto G4 Play (`harpia`)
+**Base:** Linux `3.10.108` (MSM8916 / LineageOS 17.1)
+**Toolchain:** GCC 4.9.x 20150123 (ARM-EABI, LineageOS 17.1 prebuilts)
+**Kernel version:** `3.10.108-Vanilla+-v1.1.1`
+
+### Fixed
+
+- `hwrng` kthread no longer spins at ~100% of a CPU. The MSM pseudo-RNG
+  produces data as fast as it is consumed, so `hwrng_fillfn()` looped without
+  sleeping, keeping one CPU busy and the `interactive` governor at its maximum
+  frequency. This prevented idle CPU frequencies and would stop AutoSMP from
+  parking cores. The fill kthread now sleeps 20 ms between entropy batches.
+
+### Notes
+
+- Supersedes v1.1.0; includes AutoSMP CPU hotplug, `interactive` as kernel
+  default, and the existing CPU/GPU overclock, Adreno Idler and GPU 100/533 MHz
+  power levels.
+- Hardware validation of this build is pending.
+
+---
+
 ## v1.1.0 — 2026-12-31
 
 **Device:** Moto G4 Play (`harpia`)
