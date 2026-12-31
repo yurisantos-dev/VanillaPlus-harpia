@@ -58,11 +58,16 @@ Format: adapted SemVer `vMAJOR.MINOR.PATCH`.
   only) and brings them back on load, SmartPack Kernel Manager exposes the
   AutoSMP controls, and the `hwrng` thread dropped from ~100% to ~3-6% of a
   CPU.
-- Release asset: `VanillaPlus-harpia-v1.1.2.zip` (build `#19`, SHA-256
-  `49bbe65995541ceabd154cfa467fe5ad367b4a4cd503644609451ddaee1d5ad2`). The
+- Release asset: `VanillaPlus-harpia-v1.1.2.zip` (kernel build `#19`, installer
+  build `20261231-151611`, 7,857,550 bytes, SHA-256
+  `44cf0b6793d7c472b12b4c9e4c5cbb643883e4ad0a495925bd19922660080a06`). The
   Dynamic Fsync, `use_spi_crc`, Boeffla wakelock blocker and force fast charge
   additions are included in the release build; the two power features are
   disabled by default.
+- The installer reads the installed ROM's `build.prop` and requires **Android 10
+  (SDK 29)**. Android 6–9 or 11+ ROMs are cancelled before the boot image is
+  opened; the banner shows the detected ROM (e.g. `Havoc-OS 3.11 / Android 10`),
+  the Vanilla+ build and the kernel version.
 
 ---
 
