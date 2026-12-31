@@ -17,6 +17,25 @@ Format: adapted SemVer `vMAJOR.MINOR.PATCH`.
 **Toolchain:** GCC 4.9.x 20150123 (ARM-EABI, LineageOS 17.1 prebuilts)
 **Kernel version:** `3.10.108-Vanilla+-v1.1.2`
 
+### Added
+
+- **Dynamic Fsync 2.0** (`CONFIG_DYNAMIC_FSYNC`): defers
+  `fsync`/`fdatasync`/`sync_file_range` while the display is active and flushes
+  dirty data when the display blanks, on reboot, on panic, or when disabled via
+  `/sys/kernel/dyn_fsync/Dyn_fsync_active`. By design, a sudden power loss while
+  the screen is on can lose more recently written data.
+- **MMC software CRC toggle**: `/sys/module/mmc_core/parameters/use_spi_crc` is
+  now writable (`0644`) for kernel managers. MSM8916 uses SDHCI hardware CRC, so
+  this only affects SPI-mode hosts.
+- **Boeffla wakelock blocker** (`CONFIG_BOEFFLA_WL_BLOCKER`): blocks selected
+  wakeup sources listed in
+  `/sys/class/misc/boeffla_wakelock_blocker/wakelock_blocker`
+  (semicolon- or comma-separated names). The list is empty by default, so no
+  wakelock is blocked until configured.
+- **Force USB fast charge** (`CONFIG_FORCE_FAST_CHARGE`): when enabled through
+  `/sys/kernel/fast_charge/force_fast_charge`, raises USB SDP charging current
+  up to 900 mA. Disabled by default.
+
 ### Fixed
 
 - Bootloop caused by `interactive` being the compiled-in default CPU governor:
@@ -39,6 +58,11 @@ Format: adapted SemVer `vMAJOR.MINOR.PATCH`.
   only) and brings them back on load, SmartPack Kernel Manager exposes the
   AutoSMP controls, and the `hwrng` thread dropped from ~100% to ~3-6% of a
   CPU.
+- Release asset: `VanillaPlus-harpia-v1.1.2.zip` (build `#19`, SHA-256
+  `49bbe65995541ceabd154cfa467fe5ad367b4a4cd503644609451ddaee1d5ad2`). The
+  Dynamic Fsync, `use_spi_crc`, Boeffla wakelock blocker and force fast charge
+  additions are included in the release build; the two power features are
+  disabled by default.
 
 ---
 

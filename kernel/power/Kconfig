@@ -300,3 +300,10 @@ config PM_SYNC_BEFORE_SUSPEND
 	bool "Sync file systems before suspend"
 	depends on PM
 	default y
+
+config BOEFFLA_WL_BLOCKER
+	bool "Boeffla wakelock blocker"
+	depends on PM_SLEEP
+	default y
+	help
+	  Allows blocking specific wakeup sources via sysfs.

@@ -11,8 +11,10 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 - **Adreno Idler** available
 - **AutoSMP** CPU hotplug (CPU cores scale between 1 and 4 based on load)
 - **`interactive`** CPU governor available (recommended for AutoSMP; select it in your kernel manager or ROM)
-- **Dynamic Fsync 2.0** (`CONFIG_DYNAMIC_FSYNC`)
+- **Dynamic Fsync 2.0** (`CONFIG_DYNAMIC_FSYNC`, `/sys/kernel/dyn_fsync/Dyn_fsync_active`)
 - **MMC Software CRC toggle**: exposes `/sys/module/mmc_core/parameters/use_spi_crc` (`0644`) for userspace kernel managers
+- **Boeffla wakelock blocker** (`CONFIG_BOEFFLA_WL_BLOCKER`, `/sys/class/misc/boeffla_wakelock_blocker/wakelock_blocker`; empty by default)
+- **Force USB fast charge** (`CONFIG_FORCE_FAST_CHARGE`, `/sys/kernel/fast_charge/force_fast_charge`; 900 mA on USB SDP, off by default)
 - Clean Vanilla+ versioning: `3.10.108-Vanilla+-v1.1.2`
 
 ## Compatibility
@@ -31,6 +33,11 @@ See [BUILD_GUIDE.md](BUILD_GUIDE.md)
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## Releases
+
+Prebuilt TWRP-flashable zips are available on the
+[Releases](https://github.com/yurisantos-dev/VanillaPlus-harpia/releases) page.
 
 ## Credits
 

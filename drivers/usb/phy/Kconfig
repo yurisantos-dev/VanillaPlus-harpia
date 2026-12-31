@@ -305,3 +305,11 @@ config USB_ULPI_VIEWPORT
 	  controllers with a viewport register (e.g. Chipidea/ARC controllers).
 
 endif # USB_PHY
+
+config FORCE_FAST_CHARGE
+	bool "Force USB fast charge"
+	depends on USB_MSM_OTG
+	default y
+	help
+	  Allows raising USB SDP charging current up to 900 mA via
+	  /sys/kernel/fast_charge/force_fast_charge.

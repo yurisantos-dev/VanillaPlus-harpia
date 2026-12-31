@@ -42,6 +42,10 @@
 #include <linux/usb/hcd.h>
 #include <linux/usb/quirks.h>
 #include <linux/usb/msm_hsusb.h>
+#ifdef CONFIG_FORCE_FAST_CHARGE
+#define FAST_CHARGE_USB_MA 900
+static int force_fast_charge;
+#endif
 #include <linux/usb/msm_hsusb_hw.h>
 #include <linux/usb/msm_ext_chg.h>
 #include <linux/regulator/consumer.h>
@@ -1989,6 +1993,12 @@ static void msm_otg_set_online_status(struct msm_otg *motg)
 static void msm_otg_notify_charger(struct msm_otg *motg, unsigned mA)
 {
 	struct usb_gadget *g = motg->phy.otg->gadget;
+
+#ifdef CONFIG_FORCE_FAST_CHARGE
+	if (force_fast_charge && motg->chg_type == USB_SDP_CHARGER &&
+	    mA > 0 && mA < FAST_CHARGE_USB_MA)
+		mA = FAST_CHARGE_USB_MA;
+#endif
 
 	if (g && g->is_a_peripheral)
 		return;
@@ -6622,6 +6632,60 @@ static struct platform_driver msm_otg_driver = {
 		.of_match_table = msm_otg_dt_match,
 	},
 };
+
+#ifdef CONFIG_FORCE_FAST_CHARGE
+static ssize_t force_fast_charge_show(struct kobject *kobj,
+				      struct kobj_attribute *attr, char *buf)
+{
+	return scnprintf(buf, PAGE_SIZE, "%d\n", force_fast_charge);
+}
+
+static ssize_t force_fast_charge_store(struct kobject *kobj,
+				       struct kobj_attribute *attr,
+				       const char *buf, size_t count)
+{
+	int val, ret;
+
+	ret = kstrtoint(buf, 0, &val);
+	if (ret)
+		return ret;
+
+	force_fast_charge = val ? 1 : 0;
+	return count;
+}
+
+static struct kobj_attribute force_fast_charge_attr =
+	__ATTR(force_fast_charge, 0644,
+	       force_fast_charge_show, force_fast_charge_store);
+
+static struct attribute *fast_charge_attrs[] = {
+	&force_fast_charge_attr.attr,
+	NULL,
+};
+
+static struct attribute_group fast_charge_attr_group = {
+	.attrs = fast_charge_attrs,
+};
+
+static struct kobject *fast_charge_kobj;
+
+static int __init fast_charge_sysfs_init(void)
+{
+	int ret;
+
+	fast_charge_kobj = kobject_create_and_add("fast_charge", kernel_kobj);
+	if (!fast_charge_kobj)
+		return -ENOMEM;
+
+	ret = sysfs_create_group(fast_charge_kobj, &fast_charge_attr_group);
+	if (ret) {
+		kobject_put(fast_charge_kobj);
+		return ret;
+	}
+	return 0;
+}
+late_initcall(fast_charge_sysfs_init);
+#endif
 
 module_platform_driver(msm_otg_driver);
 
