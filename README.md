@@ -11,8 +11,8 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 - **Adreno Idler** available (GPU idles at 100 MHz)
 - **AutoSMP** CPU hotplug (CPU cores scale between 1 and 4 based on load)
 - **`interactive`** CPU governor available (recommended for AutoSMP; select it in your kernel manager or ROM)
-- **Dynamic Fsync 2.0** (`CONFIG_DYNAMIC_FSYNC`): defers `fsync`/`fdatasync` while the display is active and flushes dirty buffers on display blank, reboot, panic, or disable (`/sys/kernel/dyn_fsync/Dyn_fsync_active`)
-- **MMC Software CRC toggle**: exposes `/sys/module/mmc_core/parameters/use_spi_crc` (`0644`) for userspace kernel managers (note: MSM8916 uses SDHCI hardware CRC, so this only affects SPI-mode hosts)
+- **Dynamic Fsync 2.0** (`CONFIG_DYNAMIC_FSYNC`)
+- **MMC Software CRC toggle**: exposes `/sys/module/mmc_core/parameters/use_spi_crc` (`0644`) for userspace kernel managers
 - Clean Vanilla+ versioning: `3.10.108-Vanilla+-v1.1.2`
 
 ## Compatibility
