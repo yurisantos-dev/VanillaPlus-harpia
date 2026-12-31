@@ -10,6 +10,44 @@ Format: adapted SemVer `vMAJOR.MINOR.PATCH`.
 
 ---
 
+## v1.1.0 — 2026-12-31
+
+**Device:** Moto G4 Play (`harpia`)
+**Base:** Linux `3.10.108` (MSM8916 / LineageOS 17.1)
+**Toolchain:** GCC 4.9.x 20150123 (ARM-EABI, LineageOS 17.1 prebuilts)
+**Kernel version:** `3.10.108-Vanilla+-v1.1.0`
+
+### Added
+
+- AutoSMP CPU hotplug driver (`CONFIG_AUTOSMP`), enabled by default. Idle cores
+  are offlined down to `min_cpus` (1) and onlined up to `max_cpus` (4) based on
+  CPU load, with a short input boost that keeps two cores online after touch or
+  key activity.
+- `interactive` CPU governor set as the kernel default, so AutoSMP's
+  frequency-based load estimate works out of the box and pairs with the
+  already-present interactive governor.
+
+### Changed
+
+- Disabled `msm_performance`'s built-in CPU hotplug
+  (`CONFIG_MSM_PERFORMANCE_HOTPLUG_ON=n`) so AutoSMP owns hotplug; the
+  `msm_performance` frequency-limit handling is kept, and its CPU hotplug
+  notifier is compiled only when `CONFIG_MSM_PERFORMANCE_HOTPLUG_ON` is enabled.
+- Kernel identity bumped to `3.10.108-Vanilla+-v1.1.0`.
+
+### Notes
+
+- AutoSMP defaults: `enabled=1`, `min_cpus=1`, `max_cpus=4`, `delay=100 ms`,
+  `cpufreq_up=95`, `cpufreq_down=80`, `cycle_up=2`, `cycle_down=2`,
+  `cpus_boosted=2`, `min_boost_freq=1026000`, `boost_lock_duration=800 ms`.
+- Tunables: `/sys/kernel/autosmp/conf/` and
+  `/sys/module/autosmp/parameters/enabled`.
+- AutoSMP is governor-independent; no additional governor is required.
+  `interactive` is recommended and now the kernel default.
+- Hardware validation on the device is pending.
+
+---
+
 ## v1.0.0 — 2026-12-31
 
 **Device:** Moto G4 Play (`harpia`)

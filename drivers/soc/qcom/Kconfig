@@ -591,6 +591,14 @@ config MSM_PERFORMANCE_HOTPLUG_ON
           compile out the nodes needed for core-control functionality through
           msm_performance.
 
+config AUTOSMP
+	bool "Multi-core automatic hotplug support"
+	depends on SMP && HOTPLUG_CPU
+	help
+	  Automatically hotplugs multiple CPU cores on and off based on CPU
+	  load. Uses the current CPU frequency relative to the maximum as a
+	  load estimate and is independent of the CPU frequency governor.
+
 source "drivers/soc/qcom/memshare/Kconfig"
 
 config BOOTINFO
