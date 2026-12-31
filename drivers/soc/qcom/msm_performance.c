@@ -507,6 +507,12 @@ static void check_cluster_status(struct work_struct *work)
 	}
 }
 
+#ifdef CONFIG_MSM_PERFORMANCE_HOTPLUG_ON
+/*
+ * CPU hotplug control belongs to msm_performance only when no other hotplug
+ * driver (such as AutoSMP) is enabled. With max_cpus unavailable and
+ * max_cpu_request left at -1, this notifier could otherwise reject cpu_up().
+ */
 static int __ref msm_performance_cpu_callback(struct notifier_block *nfb,
 		unsigned long action, void *hcpu)
 {
@@ -569,6 +575,7 @@ static int __ref msm_performance_cpu_callback(struct notifier_block *nfb,
 static struct notifier_block __refdata msm_performance_cpu_notifier = {
 	.notifier_call = msm_performance_cpu_callback,
 };
+#endif
 
 static int init_cluster_control(void)
 {
@@ -606,8 +613,9 @@ static int __init msm_performance_init(void)
 	cpufreq_register_notifier(&perf_cpufreq_nb, CPUFREQ_POLICY_NOTIFIER);
 	for_each_present_cpu(cpu)
 		per_cpu(cpu_stats, cpu).max = UINT_MAX;
+#ifdef CONFIG_MSM_PERFORMANCE_HOTPLUG_ON
 	register_cpu_notifier(&msm_performance_cpu_notifier);
+#endif
 	return 0;
 }
 late_initcall(msm_performance_init);
-
