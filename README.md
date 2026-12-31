@@ -1,0 +1,36 @@
+# Vanilla+ Kernel — Moto G4 Play (harpia)
+
+Vanilla+ is a custom kernel for the **Moto G4 Play (`harpia`)** based on the
+LineageOS MSM8916 Linux 3.10.108 kernel.
+
+## Features (v1.0.0)
+
+- CPU overclocked up to **1593 MHz**
+- Adreno GPU overclocked up to **533 MHz**
+- **100 MHz** GPU power-saving level
+- **Adreno Idler** available (GPU idles at 100 MHz)
+- Clean Vanilla+ versioning: `3.10.108-Vanilla+-v1.0.0`
+
+## Compatibility
+
+- Device: Moto G4 Play (`harpia`, MSM8916)
+- Tested on **Havoc-OS 3.11** (Android 10)
+- Compatible with LineageOS 17.1
+
+## Build
+
+Built with the LineageOS 17.1 ARM GCC 4.9 toolchain using
+`arch/arm/configs/harpia_defconfig`.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## Credits
+
+- LineageOS and Motorola MSM8916 kernel sources
+- Adreno Idler by arter97
+
+## License
+
+GPL-2.0 — see [COPYING](COPYING).
