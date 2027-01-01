@@ -6,8 +6,8 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 ## Features
 
 - CPU overclocked up to **1593 MHz**
+- SysFS **voltage offset** control ['754415c'](https://github.com) 
 - Adreno GPU overclocked up to **533 MHz**
-- **100 MHz** GPU power-saving level
 - **Adreno Idler** available
 - **AutoSMP** CPU hotplug (CPU cores scale between 1 and 4 based on load)
 - **`interactive`** CPU governor is recommended for AutoSMP.
