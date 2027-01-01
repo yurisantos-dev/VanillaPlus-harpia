@@ -3984,6 +3984,133 @@ static void cpr_debugfs_base_remove(void)
 
 #endif
 
+#define CPR_VOLT_MIN_UV		800000
+#define CPR_VOLT_MAX_UV		1350000
+#define CPR_OFFSET_MIN_MV	(-150)
+#define CPR_OFFSET_MAX_MV	50
+
+static struct cpr_regulator *cpr_sysfs_vreg;
+static struct kobject *cpr_voltage_kobj;
+static int *cpr_base_floor;
+static int *cpr_base_ceiling;
+static int cpr_volt_offset_mv;
+static DEFINE_MUTEX(cpr_volt_mutex);
+
+static ssize_t voltage_offset_mv_show(struct kobject *kobj,
+				      struct kobj_attribute *attr, char *buf)
+{
+	return scnprintf(buf, PAGE_SIZE, "%d\n", cpr_volt_offset_mv);
+}
+
+static ssize_t voltage_offset_mv_store(struct kobject *kobj,
+				       struct kobj_attribute *attr,
+				       const char *buf, size_t count)
+{
+	struct cpr_regulator *vreg = cpr_sysfs_vreg;
+	int val, delta_uv, offset_uv, i;
+	int ret;
+
+	if (!vreg || !cpr_base_floor || !cpr_base_ceiling)
+		return -ENODEV;
+
+	ret = kstrtoint(buf, 0, &val);
+	if (ret)
+		return ret;
+
+	if (val < CPR_OFFSET_MIN_MV || val > CPR_OFFSET_MAX_MV)
+		return -EINVAL;
+
+	mutex_lock(&cpr_volt_mutex);
+	delta_uv = (val - cpr_volt_offset_mv) * 1000;
+	offset_uv = val * 1000;
+	cpr_volt_offset_mv = val;
+
+	for (i = 1; i <= vreg->num_corners; i++) {
+		int nf = clamp(cpr_base_floor[i] + offset_uv,
+			       CPR_VOLT_MIN_UV, CPR_VOLT_MAX_UV);
+		int nc = clamp(cpr_base_ceiling[i] + offset_uv,
+			       nf, CPR_VOLT_MAX_UV);
+		vreg->floor_volt[i] = nf;
+		vreg->ceiling_volt[i] = nc;
+		vreg->last_volt[i] = clamp(vreg->last_volt[i] + delta_uv,
+					   nf, nc);
+	}
+	mutex_unlock(&cpr_volt_mutex);
+
+	return count;
+}
+
+static ssize_t corners_mv_show(struct kobject *kobj,
+			       struct kobj_attribute *attr, char *buf)
+{
+	struct cpr_regulator *vreg = cpr_sysfs_vreg;
+	ssize_t len = 0;
+	int i;
+
+	if (!vreg)
+		return -ENODEV;
+
+	mutex_lock(&cpr_volt_mutex);
+	for (i = 1; i <= vreg->num_corners; i++) {
+		len += scnprintf(buf + len, PAGE_SIZE - len,
+				 "corner %d: floor=%d last=%d ceiling=%d mV\n",
+				 i,
+				 vreg->floor_volt[i] / 1000,
+				 vreg->last_volt[i] / 1000,
+				 vreg->ceiling_volt[i] / 1000);
+	}
+	mutex_unlock(&cpr_volt_mutex);
+
+	return len;
+}
+
+static struct kobj_attribute voltage_offset_mv_attr =
+	__ATTR(voltage_offset_mv, 0644,
+	       voltage_offset_mv_show, voltage_offset_mv_store);
+
+static struct kobj_attribute corners_mv_attr =
+	__ATTR(corners_mv, 0444, corners_mv_show, NULL);
+
+static struct attribute *cpr_voltage_attrs[] = {
+	&voltage_offset_mv_attr.attr,
+	&corners_mv_attr.attr,
+	NULL,
+};
+
+static struct attribute_group cpr_voltage_attr_group = {
+	.attrs = cpr_voltage_attrs,
+};
+
+static void cpr_voltage_sysfs_init(struct cpr_regulator *vreg)
+{
+	int i, size = vreg->num_corners + 1;
+
+	if (cpr_sysfs_vreg)
+		return;
+
+	cpr_base_floor = kzalloc(sizeof(int) * size, GFP_KERNEL);
+	cpr_base_ceiling = kzalloc(sizeof(int) * size, GFP_KERNEL);
+	if (!cpr_base_floor || !cpr_base_ceiling)
+		return;
+
+	for (i = 1; i <= vreg->num_corners; i++) {
+		cpr_base_floor[i] = vreg->floor_volt[i];
+		cpr_base_ceiling[i] = vreg->ceiling_volt[i];
+	}
+
+	cpr_voltage_kobj = kobject_create_and_add("cpr_voltage", kernel_kobj);
+	if (!cpr_voltage_kobj)
+		return;
+
+	if (sysfs_create_group(cpr_voltage_kobj, &cpr_voltage_attr_group)) {
+		kobject_put(cpr_voltage_kobj);
+		cpr_voltage_kobj = NULL;
+		return;
+	}
+
+	cpr_sysfs_vreg = vreg;
+}
+
 static int cpr_regulator_probe(struct platform_device *pdev)
 {
 	struct regulator_config reg_config = {};
@@ -4132,6 +4259,8 @@ static int cpr_regulator_probe(struct platform_device *pdev)
 	mutex_lock(&cpr_regulator_list_mutex);
 	list_add(&cpr_vreg->list, &cpr_regulator_list);
 	mutex_unlock(&cpr_regulator_list_mutex);
+
+	cpr_voltage_sysfs_init(cpr_vreg);
 
 	return 0;
 
