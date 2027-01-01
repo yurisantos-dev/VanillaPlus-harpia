@@ -192,6 +192,24 @@ config CPU_FREQ_GOV_INTERACTIVE
 
 	  If in doubt, say N.
 
+config CPU_FREQ_GOV_BLU_ACTIVE
+	tristate "'blu_active' cpufreq policy governor"
+	depends on CPU_FREQ
+	help
+	  'blu_active' - a balanced interactive-based governor.
+
+config CPU_FREQ_GOV_IMPULSE
+	tristate "'impulse' cpufreq policy governor"
+	depends on CPU_FREQ
+	help
+	  'impulse' - a responsive interactive-based governor.
+
+config CPU_FREQ_GOV_ALUCARD
+	tristate "'alucard' cpufreq policy governor"
+	depends on CPU_FREQ
+	help
+	  'alucard' - a battery-oriented cpufreq governor.
+
 config CPU_FREQ_GOV_CONSERVATIVE
 	tristate "'conservative' cpufreq governor"
 	depends on CPU_FREQ
