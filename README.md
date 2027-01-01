@@ -6,7 +6,7 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 ## Features
 
 - CPU overclocked up to **1593 MHz**
-- SysFS **voltage offset** control ['754415c']([https://github.com](https://github.com/yurisantos-dev/VanillaPlus-harpia/commit/754415ce0c085b68eb79b2fa5a9e14b0c0a43c82)) 
+- SysFS **voltage offset** control ['754415c'](https://github.com/yurisantos-dev/VanillaPlus-harpia/commit/754415ce0c085b68eb79b2fa5a9e14b0c0a43c82)
 - Adreno GPU overclocked up to **533 MHz**
 - **Adreno Idler** available
 - **AutoSMP** CPU hotplug (CPU cores scale between 1 and 4 based on load)
