@@ -144,29 +144,39 @@ maple_dispatch_requests(struct request_queue *q, int force)
 	return 1;
 }
 
-static int maple_init_queue(struct request_queue *q)
+static int maple_init_queue(struct request_queue *q, struct elevator_type *e)
 {
-	struct maple_data *mdata;
+	struct maple_data *priv;
+	struct elevator_queue *eq;
 
-	mdata = kmalloc_node(sizeof(*mdata), GFP_KERNEL, q->node);
-	if (!mdata)
+	eq = elevator_alloc(q, e);
+	if (!eq)
 		return -ENOMEM;
 
-	INIT_LIST_HEAD(&mdata->fifo_list[MAPLE_SYNC][READ]);
-	INIT_LIST_HEAD(&mdata->fifo_list[MAPLE_SYNC][WRITE]);
-	INIT_LIST_HEAD(&mdata->fifo_list[MAPLE_ASYNC][READ]);
-	INIT_LIST_HEAD(&mdata->fifo_list[MAPLE_ASYNC][WRITE]);
+	priv = kmalloc_node(sizeof(*priv), GFP_KERNEL | __GFP_ZERO, q->node);
+	if (!priv) {
+		kobject_put(&eq->kobj);
+		return -ENOMEM;
+	}
+	eq->elevator_data = priv;
 
-	mdata->batching = 0;
-	mdata->starved = 0;
-	mdata->fifo_expire[MAPLE_SYNC][READ] = sync_read_expire;
-	mdata->fifo_expire[MAPLE_SYNC][WRITE] = sync_write_expire;
-	mdata->fifo_expire[MAPLE_ASYNC][READ] = async_read_expire;
-	mdata->fifo_expire[MAPLE_ASYNC][WRITE] = async_write_expire;
-	mdata->fifo_batch = fifo_batch;
-	mdata->writes_starved = writes_starved;
+	INIT_LIST_HEAD(&priv->fifo_list[MAPLE_SYNC][READ]);
+	INIT_LIST_HEAD(&priv->fifo_list[MAPLE_SYNC][WRITE]);
+	INIT_LIST_HEAD(&priv->fifo_list[MAPLE_ASYNC][READ]);
+	INIT_LIST_HEAD(&priv->fifo_list[MAPLE_ASYNC][WRITE]);
 
-	q->elevator->elevator_data = mdata;
+	priv->batching = 0;
+	priv->starved = 0;
+	priv->fifo_expire[MAPLE_SYNC][READ] = sync_read_expire;
+	priv->fifo_expire[MAPLE_SYNC][WRITE] = sync_write_expire;
+	priv->fifo_expire[MAPLE_ASYNC][READ] = async_read_expire;
+	priv->fifo_expire[MAPLE_ASYNC][WRITE] = async_write_expire;
+	priv->fifo_batch = fifo_batch;
+	priv->writes_starved = writes_starved;
+
+	spin_lock_irq(q->queue_lock);
+	q->elevator = eq;
+	spin_unlock_irq(q->queue_lock);
 	return 0;
 }
 

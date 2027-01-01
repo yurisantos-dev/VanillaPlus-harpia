@@ -99,22 +99,32 @@ static int zen_dispatch_requests(struct request_queue *q, int force)
 	return 1;
 }
 
-static int zen_init_queue(struct request_queue *q)
+static int zen_init_queue(struct request_queue *q, struct elevator_type *e)
 {
-	struct zen_data *zdata;
+	struct zen_data *priv;
+	struct elevator_queue *eq;
 
-	zdata = kmalloc_node(sizeof(*zdata), GFP_KERNEL, q->node);
-	if (!zdata)
+	eq = elevator_alloc(q, e);
+	if (!eq)
 		return -ENOMEM;
 
-	INIT_LIST_HEAD(&zdata->fifo_list[ZEN_SYNC]);
-	INIT_LIST_HEAD(&zdata->fifo_list[ZEN_ASYNC]);
-	zdata->batching = 0;
-	zdata->fifo_expire[ZEN_SYNC] = sync_expire;
-	zdata->fifo_expire[ZEN_ASYNC] = async_expire;
-	zdata->fifo_batch = fifo_batch;
+	priv = kmalloc_node(sizeof(*priv), GFP_KERNEL | __GFP_ZERO, q->node);
+	if (!priv) {
+		kobject_put(&eq->kobj);
+		return -ENOMEM;
+	}
+	eq->elevator_data = priv;
 
-	q->elevator->elevator_data = zdata;
+	INIT_LIST_HEAD(&priv->fifo_list[ZEN_SYNC]);
+	INIT_LIST_HEAD(&priv->fifo_list[ZEN_ASYNC]);
+	priv->batching = 0;
+	priv->fifo_expire[ZEN_SYNC] = sync_expire;
+	priv->fifo_expire[ZEN_ASYNC] = async_expire;
+	priv->fifo_batch = fifo_batch;
+
+	spin_lock_irq(q->queue_lock);
+	q->elevator = eq;
+	spin_unlock_irq(q->queue_lock);
 	return 0;
 }
 

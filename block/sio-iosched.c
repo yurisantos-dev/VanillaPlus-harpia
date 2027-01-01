@@ -129,27 +129,37 @@ sio_dispatch_requests(struct request_queue *q, int force)
 	return 1;
 }
 
-static int sio_init_queue(struct request_queue *q)
+static int sio_init_queue(struct request_queue *q, struct elevator_type *e)
 {
-	struct sio_data *sd;
+	struct sio_data *priv;
+	struct elevator_queue *eq;
 
-	sd = kmalloc_node(sizeof(*sd), GFP_KERNEL, q->node);
-	if (!sd)
+	eq = elevator_alloc(q, e);
+	if (!eq)
 		return -ENOMEM;
 
-	INIT_LIST_HEAD(&sd->fifo_list[SYNC][READ]);
-	INIT_LIST_HEAD(&sd->fifo_list[SYNC][WRITE]);
-	INIT_LIST_HEAD(&sd->fifo_list[ASYNC][READ]);
-	INIT_LIST_HEAD(&sd->fifo_list[ASYNC][WRITE]);
+	priv = kmalloc_node(sizeof(*priv), GFP_KERNEL | __GFP_ZERO, q->node);
+	if (!priv) {
+		kobject_put(&eq->kobj);
+		return -ENOMEM;
+	}
+	eq->elevator_data = priv;
 
-	sd->batched = 0;
-	sd->fifo_expire[SYNC][READ] = sync_read_expire;
-	sd->fifo_expire[SYNC][WRITE] = sync_write_expire;
-	sd->fifo_expire[ASYNC][READ] = async_read_expire;
-	sd->fifo_expire[ASYNC][WRITE] = async_write_expire;
-	sd->fifo_batch = fifo_batch;
+	INIT_LIST_HEAD(&priv->fifo_list[SYNC][READ]);
+	INIT_LIST_HEAD(&priv->fifo_list[SYNC][WRITE]);
+	INIT_LIST_HEAD(&priv->fifo_list[ASYNC][READ]);
+	INIT_LIST_HEAD(&priv->fifo_list[ASYNC][WRITE]);
 
-	q->elevator->elevator_data = sd;
+	priv->batched = 0;
+	priv->fifo_expire[SYNC][READ] = sync_read_expire;
+	priv->fifo_expire[SYNC][WRITE] = sync_write_expire;
+	priv->fifo_expire[ASYNC][READ] = async_read_expire;
+	priv->fifo_expire[ASYNC][WRITE] = async_write_expire;
+	priv->fifo_batch = fifo_batch;
+
+	spin_lock_irq(q->queue_lock);
+	q->elevator = eq;
+	spin_unlock_irq(q->queue_lock);
 	return 0;
 }
 
