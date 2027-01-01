@@ -20,8 +20,7 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 ## Compatibility
 
 - Device: Moto G4 Play XT1603 (`harpia`, MSM8916)
-- Tested on **Havoc-OS 3.11** and **LineageOS 17.1 (2022-02-11)** (Android 10)
-- Compatible with LineageOS 17.1
+- Tested on **Havoc-OS 3.11** and **LineageOS 17.1** (Android 10)
 - The installer requires **Android 10 (SDK 29)** and cancels on older or newer Android versions
 
 ## Build
