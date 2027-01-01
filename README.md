@@ -10,9 +10,8 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 - Adreno GPU overclocked up to **533 MHz**
 - **Adreno Idler** available
 - **AutoSMP** CPU hotplug (CPU cores scale between 1 and 4 based on load)
-- **`interactive`** CPU governor is recommended for AutoSMP.
 - **Dynamic Fsync 2.0**
-- **Maple**, **SIO**, and **Zen** I/O schedulers available (default: `noop`)
+- **Maple**, **SIO**, and **Zen** I/O schedulers available
 - **MMC Software CRC toggle**
 - **Boeffla wakelock blocker** empty by default
 - **Force USB fast charge** 900 mA on USB SDP, off by default.
