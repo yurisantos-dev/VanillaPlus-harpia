@@ -6,17 +6,17 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 ## Features
 
 - CPU overclocked up to **1593 MHz**
-- SysFS **voltage offset** control ['754415c'](https://github.com/yurisantos-dev/VanillaPlus-harpia/commit/754415ce0c085b68eb79b2fa5a9e14b0c0a43c82)
+- SysFS **voltage offset** control: `/sys/kernel/cpr_voltage/voltage_offset_mv` (-150 to +50 mV, clamped to 800–1350 mV); corner values at `/sys/kernel/cpr_voltage/corners_mv`
 - Adreno GPU overclocked up to **533 MHz**
 - **Adreno Idler** available
 - **AutoSMP** CPU hotplug (CPU cores scale between 1 and 4 based on load)
 - **`interactive`** CPU governor is recommended for AutoSMP.
 - **Dynamic Fsync 2.0**
-- **Maple**, **sio**, and **zen** I/O schedulers available
+- **Maple**, **SIO**, and **Zen** I/O schedulers available (default: `noop`)
 - **MMC Software CRC toggle**
 - **Boeffla wakelock blocker** empty by default
 - **Force USB fast charge** 900 mA on USB SDP, off by default.
-- Clean Vanilla+ versioning: `3.10.108-Vanilla+-v1.1.2`
+- Clean Vanilla+ versioning: `3.10.108-Vanilla+-v1.2.0`
 
 ## Compatibility
 
@@ -47,6 +47,9 @@ Prebuilt TWRP-flashable zips are available on the
 - AutoSMP by Rauf Gungor (mrg666), based on msm_mpdecision by Dennis Rassmann
   (showp1984), with neobuddy89 updates
 - Dynamic Sync Control v2.0 by Paul Reioux (faux123)
+- Maple I/O scheduler by Joe Maples (frap129)
+- SIO I/O scheduler by Miguel Boton
+- Zen I/O scheduler by Brandon Berhent
 
 ## License
 

@@ -10,6 +10,41 @@ Format: adapted SemVer `vMAJOR.MINOR.PATCH`.
 
 ---
 
+## v1.2.0 — 2027-01-01
+
+**Device:** Moto G4 Play (`harpia`)
+**Base:** Linux `3.10.108` (MSM8916 / LineageOS 17.1)
+**Toolchain:** GCC 4.9.x 20150123 (ARM-EABI, LineageOS 17.1 prebuilts)
+**Kernel version:** `3.10.108-Vanilla+-v1.2.0`
+
+### Added
+
+- **Maple, SIO, and Zen I/O schedulers** (`CONFIG_IOSCHED_MAPLE`,
+  `CONFIG_IOSCHED_SIO`, `CONFIG_IOSCHED_ZEN`): selectable at runtime through the
+  block queue's `scheduler` sysfs attribute or a kernel manager. `noop` remains
+  the compiled-in default. Includes Linux 3.10 `elevator_init_fn` fixes so
+  switching schedulers does not panic.
+- **CPR voltage offset control** (`CONFIG_REGULATOR_CPR`):
+  `/sys/kernel/cpr_voltage/voltage_offset_mv` (`0644`) applies an offset from
+  -150 to +50 mV to the CPR floor, ceiling and last voltage for every corner;
+  `/sys/kernel/cpr_voltage/corners_mv` (`0444`) reports the resulting values.
+  All values are clamped to 800–1350 mV; the default offset is 0 mV. Incorrect
+  values can cause instability or hardware damage — change one step at a time
+  and keep a known-good boot image for rollback.
+
+### Notes
+
+- Includes all v1.1.2 features: AutoSMP CPU hotplug, the `hwrng` rate-limit fix,
+  CPU/GPU overclock, Adreno Idler, GPU 100/533 MHz levels, Dynamic Fsync 2.0,
+  the MMC CRC toggle, Boeffla wakelock blocker and force USB fast charge.
+- The installer reads the installed ROM's `build.prop` and requires **Android 10
+  (SDK 29)**. Android 6–9 or 11+ ROMs are cancelled with `INSTALLATION
+  CANCELLED` before the boot image is opened; the banner shows the detected ROM
+  (e.g. `Havoc-OS 3.11 / Android 10`), the Vanilla+ build and the kernel version.
+- Hardware validation of v1.2.0 is pending.
+
+---
+
 ## v1.1.2 — 2026-12-31
 
 **Device:** Moto G4 Play (`harpia`)
