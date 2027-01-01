@@ -10,20 +10,12 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 - **100 MHz** GPU power-saving level
 - **Adreno Idler** available
 - **AutoSMP** CPU hotplug (CPU cores scale between 1 and 4 based on load)
-<<<<<<< HEAD
 - **`interactive`** CPU governor is recommended for AutoSMP.
-- **Dynamic Fsync 2.0** 
+- **Dynamic Fsync 2.0**
+- **Maple**, **sio**, and **zen** I/O schedulers available
 - **MMC Software CRC toggle**
 - **Boeffla wakelock blocker** empty by default
-- **Force USB fast charge** 900 mA on USB SDP.
-=======
-- **`interactive`** CPU governor available (recommended for AutoSMP; select it in your kernel manager or ROM)
-- **Dynamic Fsync 2.0** (`CONFIG_DYNAMIC_FSYNC`, `/sys/kernel/dyn_fsync/Dyn_fsync_active`)
-- **maple**, **sio**, and **zen** I/O schedulers available
-- **MMC Software CRC toggle**: exposes `/sys/module/mmc_core/parameters/use_spi_crc` (`0644`) for userspace kernel managers
-- **Boeffla wakelock blocker** (`CONFIG_BOEFFLA_WL_BLOCKER`, `/sys/class/misc/boeffla_wakelock_blocker/wakelock_blocker`; empty by default)
-- **Force USB fast charge** (`CONFIG_FORCE_FAST_CHARGE`, `/sys/kernel/fast_charge/force_fast_charge`; 900 mA on USB SDP, off by default)
->>>>>>> 961fa3a1a38 (docs: add maple, sio, and zen I/O schedulers to README)
+- **Force USB fast charge** 900 mA on USB SDP, off by default.
 - Clean Vanilla+ versioning: `3.10.108-Vanilla+-v1.1.2`
 
 ## Compatibility
