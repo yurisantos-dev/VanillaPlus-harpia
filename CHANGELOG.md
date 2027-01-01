@@ -41,7 +41,12 @@ Format: adapted SemVer `vMAJOR.MINOR.PATCH`.
   (SDK 29)**. Android 6–9 or 11+ ROMs are cancelled with `INSTALLATION
   CANCELLED` before the boot image is opened; the banner shows the detected ROM
   (e.g. `Havoc-OS 3.11 / Android 10`), the Vanilla+ build and the kernel version.
-- Hardware validation of v1.2.0 is pending.
+- Release asset: `VanillaPlus-harpia-v1.2.0.zip` (kernel build `#23`, installer
+  build `20270101-121345`, 7,856,993 bytes, SHA-256
+  `b58a12df1b9618afc3c05d11f6ac489a838f2fc52868e361365e2167d9bd1caa`).
+- Built and validated offline: zImage, boot image sections, partition SHA-256
+  and TWRP zip (`ALL_CHECKS_OK`), plus installer banner/detection fixtures.
+  On-device validation of v1.2.0 is pending.
 
 ---
 
