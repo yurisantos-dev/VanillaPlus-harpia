@@ -10,6 +10,38 @@ Format: adapted SemVer `vMAJOR.MINOR.PATCH`.
 
 ---
 
+## v1.2.1 — 2027-01-01
+
+**Device:** Moto G4 Play (`harpia`)
+**Base:** Linux `3.10.108` (MSM8916 / LineageOS 17.1)
+**Toolchain:** GCC 4.9.x 20150123 (ARM-EABI, LineageOS 17.1 prebuilts)
+**Kernel version:** `3.10.108-Vanilla+-v1.2.1`
+
+### Added
+
+- **TCP Westwood congestion control** (`CONFIG_TCP_CONG_ADVANCED=y`,
+  `CONFIG_TCP_CONG_WESTWOOD=y`): Westwood is now the default TCP congestion
+  control (`CONFIG_DEFAULT_TCP_CONG="westwood"`). CUBIC remains built in.
+- **`blu_active`, `impulse`, and `alucard` CPU governors**
+  (`CONFIG_CPU_FREQ_GOV_BLU_ACTIVE=y`, `CONFIG_CPU_FREQ_GOV_IMPULSE=y`,
+  `CONFIG_CPU_FREQ_GOV_ALUCARD=y`): available for selection at runtime.
+  `performance` remains the compiled-in boot default, and `interactive` is still
+  available.
+
+### Notes
+
+- Includes all v1.2.0 features: Maple/SIO/Zen I/O schedulers, CPR voltage offset
+  control, AutoSMP, the `hwrng` rate-limit fix, CPU/GPU overclock, Adreno Idler,
+  Dynamic Fsync 2.0, the MMC CRC toggle, Boeffla wakelock blocker and force USB
+  fast charge.
+- The installer reads the installed ROM's `build.prop` and requires **Android 10
+  (SDK 29)**. Android 6–9 or 11+ ROMs are cancelled with `INSTALLATION
+  CANCELLED` before the boot image is opened; the banner shows the detected ROM,
+  the Vanilla+ build and the kernel version.
+- Hardware validation of v1.2.1 is pending.
+
+---
+
 ## v1.2.0 — 2027-01-01
 
 **Device:** Moto G4 Play (`harpia`)

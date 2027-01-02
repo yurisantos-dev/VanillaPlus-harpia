@@ -17,7 +17,7 @@ LineageOS MSM8916 Linux 3.10.108 kernel.
 - **Force USB fast charge** 900 mA on USB SDP, off by default.
 - **TCP Westwood** congestion control (default)
 - **blu_active**, **impulse**, and **alucard** CPU governors available
-- Clean Vanilla+ versioning: `3.10.108-Vanilla+-v1.2.0`
+- Clean Vanilla+ versioning: `3.10.108-Vanilla+-v1.2.1`
 
 ## Compatibility
 
